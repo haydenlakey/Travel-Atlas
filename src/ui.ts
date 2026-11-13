@@ -8,6 +8,8 @@ export interface AddPlaceRequest {
 
 /** Ephemeral UI state that outlives a single page. */
 interface UiState {
+  until: string | null;
+  setUntil(date: string | null): void;
   dart: string | null; // place id the dart landed on
   setDart(id: string | null): void;
   /** 'atlas': where we've been. 'match': unvisited countries shaded by how well they suit us. */
@@ -20,6 +22,8 @@ interface UiState {
 }
 
 export const useUi = create<UiState>((set) => ({
+  until: null,
+  setUntil: (until) => set({ until }),
   dart: null,
   setDart: (dart) => set({ dart }),
   globeMode: 'atlas',

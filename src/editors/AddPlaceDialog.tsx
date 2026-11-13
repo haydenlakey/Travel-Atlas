@@ -1,3 +1,4 @@
+import { useCanEdit } from '../lib/permissions';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useData } from '../store';
@@ -16,9 +17,10 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 /** Rendered once at the app root; opened from anywhere via useUi().openAddPlace(). */
 export function AddPlaceDialog() {
+  const canEdit = useCanEdit();
   const req = useUi((s) => s.addPlace);
   const close = useUi((s) => s.closeAddPlace);
-  return req ? <AddPlaceForm key={JSON.stringify(req)} tripId={req.tripId} initialStatus={req.status} onClose={close} /> : null;
+  return req && canEdit ? <AddPlaceForm key={JSON.stringify(req)} tripId={req.tripId} initialStatus={req.status} onClose={close} /> : null;
 }
 
 function AddPlaceForm({ tripId, initialStatus, onClose }: { tripId?: string; initialStatus?: PlaceStatus; onClose: () => void }) {
@@ -52,7 +54,8 @@ function AddPlaceForm({ tripId, initialStatus, onClose }: { tripId?: string; ini
       wishReason: status === 'wishlist' ? reason.trim() : undefined,
       wishPriority: status === 'wishlist' ? priority : undefined,
     });
-    if (status === 'wishlist' && already && !already.wishReason && reason.trim()) updatePlace(place.id, { wishReason: reason.trim(), wishPriority: priority });
+    if (status === 'wishlist' && already && !already.wishReason && reason.trim())
+      updatePlace(place.id, { wishReason: reason.trim(), wishPriority: priority });
     if (status === 'visited') {
       let tid = trip || undefined;
       if (trip === 'new') tid = newTrip({ name: newTripName.trim(), startDate: start, endDate: end }).id;
@@ -100,7 +103,10 @@ function AddPlaceForm({ tripId, initialStatus, onClose }: { tripId?: string; ini
           </div>
           {already && (
             <p className="rounded-xl bg-teal-50 px-3 py-2 text-sm text-teal-900">
-              {city.name} is already in the atlas{already.status === 'wishlist' && status === 'visited' ? ' on the wishlist; this will mark it as visited.' : '; this adds to it.'}
+              {city.name} is already in the atlas
+              {already.status === 'wishlist' && status === 'visited'
+                ? ' on the wishlist; this will mark it as visited.'
+                : '; this adds to it.'}
             </p>
           )}
 
@@ -143,14 +149,24 @@ function AddPlaceForm({ tripId, initialStatus, onClose }: { tripId?: string; ini
               )}
               {trip === 'new' && (
                 <Field label="Trip name">
-                  <TextInput value={newTripName} onChange={(e) => setNewTripName(e.target.value)} placeholder="e.g. Balkans by train" autoFocus />
+                  <TextInput
+                    value={newTripName}
+                    onChange={(e) => setNewTripName(e.target.value)}
+                    placeholder="e.g. Balkans by train"
+                    autoFocus
+                  />
                 </Field>
               )}
             </>
           ) : (
             <>
               <Field label="Why do we want to go?">
-                <TextArea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Northern lights, a friend's wedding, the food…" />
+                <TextArea
+                  rows={3}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="Northern lights, a friend's wedding, the food…"
+                />
               </Field>
               <Field label="How soon?">
                 <Segmented

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { useUi } from './ui';
 import { useAtlas, useSettings } from './store';
 import { PagePanel, type Turn } from './components/PagePanel';
 import { NavBar } from './components/NavBar';
@@ -12,7 +13,13 @@ import { TripsPage } from './pages/TripsPage';
 import { WishlistPage } from './pages/WishlistPage';
 import { IndexPage } from './pages/IndexPage';
 import { ComparePage } from './pages/ComparePage';
+import { StatsPage } from './pages/StatsPage';
+import { PassportPage } from './pages/PassportPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { downloadJson } from './data/backup';
+import { SaveStatus } from './components/SaveStatus';
+import { AccountPanel } from './components/AccountPanel';
+import { Sheet } from './components/Sheet';
 import { NotFound } from './pages/NotFound';
 import { AddPlaceDialog } from './editors/AddPlaceDialog';
 import { preloadAlmanacIndex } from './almanac/data';
@@ -32,6 +39,9 @@ function Shell() {
   const navType = useNavigationType();
   const settings = useSettings();
   const status = useAtlas((s) => s.status);
+  const error = useAtlas((s) => s.error);
+  const init = useAtlas((s) => s.init);
+  const until = useUi((s) => s.until);
   const onGlobe = location.pathname === '/';
 
   // Mount the (heavy) globe the first time it is needed, then keep it alive behind pages.
@@ -69,20 +79,47 @@ function Shell() {
       </a>
       <div className="sky" aria-hidden />
       <div
-        className="fixed inset-0 transition-[opacity,filter,transform] duration-700"
+        className="globe-background fixed inset-0 transition-[opacity,filter,transform] duration-700"
         style={{ opacity: onGlobe ? 1 : 0.45, filter: onGlobe ? 'none' : 'blur(6px)', transform: onGlobe ? 'none' : 'scale(0.96)' }}
       >
         {globeWanted && status === 'ready' && (
           <Suspense fallback={<GlobeLoading />}>
-            <GlobeView active={onGlobe} />
+            <GlobeView active={onGlobe} until={until ?? undefined} />
           </Suspense>
         )}
       </div>
-      {onGlobe && <HomeOverlay />}
+      {onGlobe && status === 'ready' && <HomeOverlay />}
 
       <main id="main">
+        {status !== 'ready' && (
+          <Sheet>
+            <h1 className="display text-4xl">{status === 'loading' ? 'Opening the atlas…' : 'Unable to open this atlas'}</h1>
+            {error && (
+              <p role="alert" className="my-4">
+                {error}
+              </p>
+            )}
+            {status === 'error' && (
+              <>
+                <AccountPanel />
+                <button
+                  className="btn btn-ghost mt-4"
+                  onClick={() => {
+                    const raw = localStorage.getItem('our-atlas:v1');
+                    if (raw) downloadJson({ raw }, 'our-atlas-local-recovery.json');
+                  }}
+                >
+                  Download local recovery file
+                </button>
+                <button className="btn btn-ghost mt-4" onClick={() => void init()}>
+                  Try again
+                </button>
+              </>
+            )}
+          </Sheet>
+        )}
         <AnimatePresence initial={false} custom={nav.turn}>
-          {!onGlobe && (
+          {!onGlobe && status === 'ready' && (
             <PagePanel key={location.pathname} turn={nav.turn}>
               <Routes location={location}>
                 <Route path="/index" element={<IndexPage />} />
@@ -92,6 +129,8 @@ function Shell() {
                 <Route path="/compare" element={<ComparePage />} />
                 <Route path="/city/:id" element={<CityPage />} />
                 <Route path="/trip/:id" element={<TripPage />} />
+                <Route path="/stats" element={<StatsPage />} />
+                <Route path="/passport" element={<PassportPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
@@ -100,7 +139,8 @@ function Shell() {
         </AnimatePresence>
       </main>
       <NavBar />
-      <AddPlaceDialog />
+      {status === 'ready' && <AddPlaceDialog />}
+      <SaveStatus />
     </>
   );
 }

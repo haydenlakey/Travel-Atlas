@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/((?!geo/|assets/).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!geo/|almanac/|assets/|licenses/|favicon.svg).*)", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/geo/(.*)",

@@ -4,7 +4,7 @@ import { useData } from '../store';
 import { EmptyNote, SectionTitle, Sheet } from '../components/Sheet';
 import { Locator } from '../components/Locator';
 import { RatingsLedger } from '../components/Ratings';
-import { Gallery } from '../components/Gallery';
+import { PhotoPanel } from '../components/PhotoPanel';
 import { RatingInput, TextArea } from '../components/ui';
 import { placeById, plateNumbers, ratingsFor, reviewFor, tripRoute, tripsForPlace, visitsFor } from '../lib/derived';
 import { dms, fmtRange, roman, daysBetween, plural } from '../lib/format';
@@ -178,7 +178,7 @@ export function CityPage() {
       )}
 
       <SectionTitle>Photos</SectionTitle>
-      {photos.length ? <Gallery photos={photos} /> : <EmptyNote>No photos yet. Photo uploads arrive with online sync.</EmptyNote>}
+      <PhotoPanel placeId={place.id} photos={photos} />
 
       {editing === 'place' && <PlaceEditor place={place} onClose={() => setEditing(null)} />}
       {editing === 'visited' && <MarkVisitedDialog place={place} onClose={() => setEditing(null)} />}

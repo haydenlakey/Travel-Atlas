@@ -1,6 +1,6 @@
 # Our Atlas
 
-A private travel atlas for two people (Hayden & Suzelle): a 3D globe of everywhere they've been, country pages that double as a deep almanac, city/trip pages with both people's reviews and ratings, a wishlist with a "vibe match" score, and (later) Supabase sync so both can edit from their phones.
+A private travel atlas for two people (Hayden & Suzelle): a 3D globe of everywhere they've been, country pages that double as a deep almanac, city/trip pages with both people's reviews and ratings, a wishlist with a "vibe match" score, and optional Supabase sync so both can edit from their phones.
 
 **Before doing any work, read [PLAN.md](PLAN.md) (status, decisions, known issues, exact next step) and [docs/ORIGINAL_PROMPT.md](docs/ORIGINAL_PROMPT.md) (the original brief; see also [docs/ADDITION_ALMANAC_PROMPT.md](docs/ADDITION_ALMANAC_PROMPT.md)).** Update PLAN.md whenever a phase finishes, a decision is made, or the plan changes.
 
@@ -16,10 +16,13 @@ A private travel atlas for two people (Hayden & Suzelle): a 3D globe of everywhe
 
 ## Run & test
 
-Node 24 lives at `C:\Program Files\nodejs` and is not on Git Bash's PATH. In Bash: `export PATH="/c/Program Files/nodejs:$PATH"`, and `MSYS_NO_PATHCONV=1` before passing URL paths like `/country/PRT` to scripts.
+Use Node.js 24 LTS. On Windows Git Bash, ensure Node is on PATH and use `MSYS_NO_PATHCONV=1` when passing URL paths such as `/country/PRT` to scripts. In the cloud, use the existing checkout and installed Node toolchain.
 
 ```bash
-npm install
+npm ci
+npm test                    # unit + PostgreSQL permission/transaction checks
+npm run test:e2e            # local readiness browser checks
+npm run test:cloud          # local Auth/HTTP test adapter + real PostgreSQL rules
 npm run dev                 # http://localhost:5173
 npm run build               # tsc -b && vite build (must pass before a phase is "done")
 npx tsc -b                  # type-check only
@@ -37,12 +40,12 @@ node scripts/build-almanac.mjs                      # fetch anything missing (Wi
 node scripts/build-almanac.mjs --refresh            # re-download everything
 ```
 
-Testing = type-check + build + `node scripts/e2e-editing.mjs <prefix>` (editing flows; dev server must be running) + screenshots of the affected pages at desktop (1280) and phone (390) widths, reading console errors from the screenshot script. Check unusual countries (VAT, KOS, TWN, ESH, SOL, CYN) when touching almanac code.
+Testing = `npm test`, `npm run test:e2e`, `npm run test:cloud`, type-check + build + `node scripts/e2e-editing.mjs <prefix>` (editing flows; dev server must be running) + screenshots of the affected pages at desktop (1280) and phone (390) widths, reading console errors from the screenshot script. Check unusual countries (VAT, KOS, TWN, ESH, SOL, CYN) when touching almanac code.
 
 ## Conventions
 
 - TypeScript strict; React function components; state in zustand (`src/store.ts` for persisted data via `upsert/remove/updateSettings`, `src/ui.ts` for ephemeral UI).
-- All persisted changes go through the store so the Repo layer (local now, Supabase later) sees them. New tables: add to `AtlasData` in `src/data/types.ts`, to `seed.ts` (`buildSeed`, `emptyData`) and to `migrate()` in `src/data/repo.ts`.
+- All persisted changes go through the store so the Repo layer (local or revision-checked Supabase) sees them. New tables: add to `AtlasData` in `src/data/types.ts`, to `seed.ts` (`buildSeed`, `emptyData`) and to `migrate()` in `src/data/repo.ts`.
 - Country identity = Natural Earth key (`iso3` field on places, `key` in almanac), unique since the build-geo fix.
 - Styling: Tailwind v4 utilities + the small token/class set in `src/index.css` (`sheet`, `card`, `chip`, `btn`, `kicker`, `display`, `glass`, `hand-a/b`). Colours: teal = visited, amber = wishlist, violet = home, person colours from settings (`--ink-a`, `--ink-b`).
 - Charts follow the dataviz rules (validated colours, legends, hover, table alongside). Run the palette validator for any new categorical colours.

@@ -20,7 +20,7 @@ export function PagePanel({ children, turn }: { children: ReactNode; turn: Turn 
   const reduced = useReducedMotion();
   return (
     <motion.div
-      className="fixed inset-0 z-20"
+      className="page-panel fixed inset-0 z-20"
       custom={turn}
       variants={reduced ? reducedVariants : variants}
       initial="initial"

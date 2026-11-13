@@ -26,6 +26,7 @@ export function Sheet({
           <Link to={back?.to ?? '/'} className="btn btn-ghost !px-3 !py-1.5 text-muted">
             <span aria-hidden>←</span> {back?.label ?? 'Globe'}
           </Link>
+          <button type="button" onClick={() => window.print()} className="btn btn-ghost !py-1.5">Print page</button>
           {head && <span className="kicker hidden text-right sm:inline">{head}</span>}
         </header>
         {children}

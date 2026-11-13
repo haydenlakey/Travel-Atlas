@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS: AtlasSettings = {
     { key: 'b', name: 'Suzelle', ink: '#e11d48', hand: 'kalam' },
   ],
   home: { name: 'Cape Town', iso3: 'ZAF', lat: -33.9249, lng: 18.4241 },
-  isPublic: true,
+  isPublic: false,
   hasSeed: false,
   vibeDimensions: DEFAULT_VIBE_DIMENSIONS,
   vibeWeights: { a: { ...evenWeights }, b: { ...evenWeights } },
@@ -308,7 +308,7 @@ export function buildSeed(): Omit<AtlasData, 'settings'> {
 }
 
 export function seededData(): AtlasData {
-  return { settings: { ...DEFAULT_SETTINGS, hasSeed: true }, ...buildSeed() };
+  return { settings: { ...structuredClone(DEFAULT_SETTINGS), hasSeed: true }, ...buildSeed() };
 }
 
 export function emptyData(settings: AtlasSettings): AtlasData {

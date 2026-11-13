@@ -1,3 +1,4 @@
+import { Timeline } from './Timeline';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useUi } from '../ui';
@@ -12,9 +13,11 @@ import { useMatchDomain } from '../almanac/useMatch';
 export function HomeOverlay() {
   const data = useData();
   const { settings } = data;
-  const countries = visitedCountries(data).size;
-  const cities = visitedPlaces(data).length;
-  const trips = tripsSorted(data);
+  const until = useUi(s => s.until);
+  const countries = visitedCountries(data, until ?? undefined).size;
+  const shownIds = until ? new Set(data.visits.filter(v => v.startDate <= until).map(v => v.placeId)) : null;
+  const cities = visitedPlaces(data).filter(p => !shownIds || shownIds.has(p.id)).length;
+  const trips = tripsSorted(data).filter(t => !until || t.startDate <= until);
   const mode = useUi((s) => s.globeMode);
   const setMode = useUi((s) => s.setGlobeMode);
   const dartId = useUi((s) => s.dart);
@@ -30,6 +33,7 @@ export function HomeOverlay() {
 
       {/* Bottom-left: stats, mode switch, legend */}
       <div className="pointer-events-auto absolute bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 flex flex-col gap-2 sm:right-auto md:bottom-6 md:left-6">
+        <Timeline />
         <div className="glass flex w-fit items-center gap-3 rounded-2xl px-4 py-2.5 text-slate-200">
           <Stat n={countries} label={countries === 1 ? 'country' : 'countries'} />
           <span className="h-6 w-px bg-white/15" />

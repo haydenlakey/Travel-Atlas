@@ -16,6 +16,8 @@ export const NAV = [
   { to: '/index', label: 'Index', icon: I.index },
   { to: '/trips', label: 'Trips', icon: I.ship },
   { to: '/wishlist', label: 'Wishlist', icon: I.wish },
+  { to: '/stats', label: 'Stats', icon: I.index },
+  { to: '/passport', label: 'Passport', icon: I.ship },
   { to: '/settings', label: 'Settings', icon: I.settings },
 ];
 
@@ -48,7 +50,7 @@ export function NavBar() {
           </span>
           <span className="leading-tight">
             <span className="display block text-[1.35rem]">{settings.title}</span>
-            <span className="block text-[11px] font-medium tracking-wide text-slate-400">
+            <span className="block text-[10px] font-medium tracking-wide text-slate-400">
               {settings.people[0].name} &amp; {settings.people[1].name}
             </span>
           </span>
@@ -60,7 +62,7 @@ export function NavBar() {
               to={n.to}
               end={n.to === '/'}
               aria-current={isActive(n.to) ? 'page' : undefined}
-              className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium transition-colors ${
                 isActive(n.to) ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-white/10 hover:text-white'
               }`}
             >
@@ -76,7 +78,7 @@ export function NavBar() {
           )}
         </nav>
       </header>
-      {canEdit && (
+      {canEdit && !['/settings','/stats','/passport'].includes(pathname) && (
         <button
           type="button"
           onClick={() => openAddPlace()}
@@ -88,6 +90,7 @@ export function NavBar() {
       )}
       <nav
         aria-label="Atlas sections"
+        style={{ background: 'rgba(11,17,32,0.96)' }}
         className="glass fixed inset-x-0 bottom-0 z-50 flex justify-around rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
       >
         {NAV.map((n) => (
@@ -96,7 +99,7 @@ export function NavBar() {
             to={n.to}
             end={n.to === '/'}
             aria-current={isActive(n.to) ? 'page' : undefined}
-            className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${isActive(n.to) ? 'text-teal-300' : 'text-slate-400'}`}
+            className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${isActive(n.to) ? 'text-teal-300' : 'text-slate-400'}`}
           >
             <Icon d={n.icon} size={18} />
             {n.label}

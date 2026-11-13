@@ -1,26 +1,26 @@
 import { useEffect, useState } from 'react';
 import type { Photo } from '../data/types';
-
-/**
- * Resolves a photo record to a displayable URL.
- * Phase 1 handles seed prints (data: URLs); local IndexedDB and Supabase Storage
- * resolvers are registered later.
- */
-type Resolver = (photo: Photo, size: 'thumb' | 'full') => Promise<string | null>;
-let resolver: Resolver = async (p) => (p.path.startsWith('data:') || p.path.startsWith('http') ? p.path : null);
-
-export function setPhotoResolver(r: Resolver) {
-  resolver = r;
-}
-
+import { photoBlob } from './photoStorage';
 export function usePhotoUrl(photo: Photo, size: 'thumb' | 'full') {
-  const [url, setUrl] = useState<string | null>(photo.path.startsWith('data:') ? photo.path : null);
+  const key = size === 'thumb' ? (photo.thumbPath ?? photo.path) : photo.path;
+  const [resolved, setResolved] = useState<{ key: string; url: string } | null>(null);
   useEffect(() => {
-    let alive = true;
-    resolver(photo, size).then((u) => alive && setUrl(u));
+    let alive = true,
+      objectUrl: string | undefined;
+    photoBlob(key)
+      .then((blob) => {
+        if (alive) {
+          objectUrl = URL.createObjectURL(blob);
+          setResolved({ key, url: objectUrl });
+        }
+      })
+      .catch(() => {
+        /* The gallery shows a missing-photo placeholder. */
+      });
     return () => {
       alive = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [photo, size]);
-  return url;
+  }, [key]);
+  return resolved?.key === key ? resolved.url : null;
 }
